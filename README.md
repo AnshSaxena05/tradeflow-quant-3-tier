@@ -69,7 +69,14 @@ micro-exec-cpp/
 ├── benchmarks/
 │   ├── cpp_latency_bench.cpp    # Native C++20 p50/p95/p99/p99.9 latency suite
 │   ├── e2e_backtest_bench.py    # 1M-tick GIL-released C++20 + LightGBM throughput suite
-│   └── rust_vs_cpp_bench.py     # C++20 vs Rust parity & 1M-tick head-to-head benchmark
+│   ├── rust_vs_cpp_bench.py     # C++20 vs Rust parity & 1M-tick head-to-head benchmark
+│   ├── reporting.py             # JSON/CSV/plot output helpers
+│   └── run_all_benchmarks.py    # Master benchmark & TCA runner writing into results/
+├── results/
+│   ├── README.md                # Auto-generated consolidated benchmark & TCA report
+│   ├── benchmarks/              # JSON latency & throughput benchmark metrics
+│   ├── tca/                     # CSV & JSON post-trade TCA outputs (synthetic + live feeds)
+│   └── plots/                   # Latency summary & cost-vs-risk frontier PNGs
 ├── tests/
 │   ├── cpp_unit_tests.cpp       # C++20 Release tests + operator new 0-alloc proof
 │   ├── test_layer1.py
@@ -125,7 +132,9 @@ Measured on Windows x64 (`g++ 16.2.0 -O3 -mstackrealign`, `rustc 1.100.1 --relea
 | Static AC + C++ SOR | 100.00 | 8.791 | -18.084 | 13.3 | 52.9 | 33.8 | 0.266 |
 | **Dynamic AC + ML + C++ SOR** | **100.00** | **7.992** | **-18.881** | 10.7 | 54.3 | 35.0 | **0.241** |
 
-![Almgren-Chriss Cost vs Risk Frontier](docs/assets/tca_frontier.png)
+![Almgren-Chriss Cost vs Risk Frontier](results/plots/tca_frontier.png)
+
+Full structured artifacts (JSON/CSV metrics, latency summary charts, and live market TCA plots) are saved in [`results/`](results/README.md).
 
 ---
 
@@ -158,6 +167,7 @@ cd ..
 ### 4. Run Python Test Suite, End-to-End Simulation & Benchmarks
 ```bash
 pytest -v
+python benchmarks/run_all_benchmarks.py
 python simulation/run_e2e.py
 python simulation/run_live_data.py
 python benchmarks/e2e_backtest_bench.py

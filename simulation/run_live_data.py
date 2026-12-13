@@ -15,6 +15,7 @@ if str(ROOT) not in sys.path:
 
 import micro_exec_cpp_ext as cpp  # noqa: E402
 import micro_exec_rust as rs  # noqa: E402
+from benchmarks.reporting import PLOTS_RESULTS_DIR, save_tca_outputs, tca_reports_to_rows  # noqa: E402
 from data_feeds import (  # noqa: E402
     AlphaVantageFeed,
     AlpacaFeed,
@@ -228,7 +229,7 @@ def _run_live_bundle(
     ml_rep, ml_telem = _exec("Dynamic AC + ML + C++ SOR", None, True, True, (ac_plan.std_shortfall_usd / denom) * 1e4 * 0.92)
 
     reports = [twap_rep, vwap_rep, ac_rep, ml_rep]
-    plot_file = ROOT / "benchmarks" / "plots" / f"live_tca_{stats.source}.png"
+    plot_file = PLOTS_RESULTS_DIR / f"live_tca_{stats.source}.png"
     TCAEvaluator.plot_cost_vs_risk_frontier(
         frontier,
         reports,
@@ -268,6 +269,7 @@ def main(sources: list[str] | None = None) -> dict[str, list[TCAReport]]:
 
     selected = sources or list(providers.keys())
     results: dict[str, list[TCAReport]] = {}
+    all_rows: list[dict] = []
 
     for name in selected:
         fn = providers.get(name)
@@ -278,10 +280,15 @@ def main(sources: list[str] | None = None) -> dict[str, list[TCAReport]]:
             bundle = fn()
             reps, _ = _run_live_bundle(bundle, adverse_model)
             results[name] = reps
+            all_rows.extend(tca_reports_to_rows(reps, source=bundle.stats.source, symbol=bundle.stats.symbol))
         except ProviderUnavailableError as exc:
             print(f"\n[{name.upper()}] SKIPPED -> {exc}")
         except Exception as exc:  # noqa: BLE001
             print(f"\n[{name.upper()}] ERROR -> {exc}")
+
+    if all_rows:
+        json_p, csv_p = save_tca_outputs(all_rows, "live_feeds_tca")
+        print(f"\n[Saved Live TCA] {csv_p} & {json_p}")
 
     return results
 

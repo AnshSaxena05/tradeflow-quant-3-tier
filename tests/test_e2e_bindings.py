@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import math
 
+from pathlib import Path
+
 import micro_exec_cpp_ext as cpp
+from benchmarks.reporting import PLOTS_RESULTS_DIR, TCA_RESULTS_DIR
 from benchmarks.rust_vs_cpp_bench import verify_cpp_rust_parity
 from simulation.run_e2e import main as run_e2e_main
 
@@ -49,6 +52,9 @@ def test_full_three_layer_e2e_pipeline() -> None:
     twap_is = reports[0].slippage_vs_arrival_bps
     ml_is = reports[3].slippage_vs_arrival_bps
     assert ml_is <= twap_is + 0.5  # Sanity bound across stochastic paths
+    assert (PLOTS_RESULTS_DIR / "tca_frontier.png").exists()
+    assert (TCA_RESULTS_DIR / "e2e_synthetic_tca.csv").exists()
+    assert (TCA_RESULTS_DIR / "e2e_synthetic_tca.json").exists()
 
 
 def test_rust_vs_cpp20_layer2_parity() -> None:

@@ -23,9 +23,9 @@ Cargo.lock
 venv/
 .pytest_cache/
 
-# Generated plots / benchmark reports (keep sample outputs only if tracked)
+# Generated plots / benchmark reports (keep tracked outputs in results/)
 *.png
-!docs/assets/*.png
+!results/plots/*.png
 
 # IDE & OS
 .vscode/

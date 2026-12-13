@@ -6,6 +6,7 @@ import math
 from pathlib import Path
 import sys
 import time
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -13,6 +14,7 @@ if str(ROOT) not in sys.path:
 
 import micro_exec_cpp_ext as cpp  # noqa: E402
 import micro_exec_rust as rs  # noqa: E402
+from benchmarks.reporting import BENCH_RESULTS_DIR, ensure_results_dirs, save_json  # noqa: E402
 
 
 def verify_cpp_rust_parity() -> None:
@@ -88,7 +90,7 @@ def verify_cpp_rust_parity() -> None:
         assert math.isclose(d_cpp.lit_plan.max_latency_ns, d_rs.lit_max_latency_ns, abs_tol=1e-9)
 
 
-def main() -> None:
+def main(save_results: bool = True) -> dict[str, Any]:
     verify_cpp_rust_parity()
     print("[Parity] C++20 and Rust Layer 2 engines match to 1e-12 across Algo 2.1, 2.2, 2.3.")
 
@@ -116,9 +118,27 @@ def main() -> None:
     c_rs = e_rs.benchmark_ticks_gil_released(n_ticks)
     dt_rs = time.perf_counter() - t1
 
+    cpp_tput = (n_ticks / dt_cpp) / 1e6
+    rs_tput = (n_ticks / dt_rs) / 1e6
     print("\n=== Head-to-Head 1,000,000-Tick GIL-Released Throughput ===")
-    print(f"C++20 (pybind11): {dt_cpp:.4f} s -> {(n_ticks / dt_cpp) / 1e6:.2f} M ticks/sec ({dt_cpp / n_ticks * 1e9:.1f} ns/tick, sum={c_cpp:.0f})")
-    print(f"Rust  (PyO3)    : {dt_rs:.4f} s -> {(n_ticks / dt_rs) / 1e6:.2f} M ticks/sec ({dt_rs / n_ticks * 1e9:.1f} ns/tick, sum={c_rs:.0f})")
+    print(f"C++20 (pybind11): {dt_cpp:.4f} s -> {cpp_tput:.2f} M ticks/sec ({dt_cpp / n_ticks * 1e9:.1f} ns/tick, sum={c_cpp:.0f})")
+    print(f"Rust  (PyO3)    : {dt_rs:.4f} s -> {rs_tput:.2f} M ticks/sec ({dt_rs / n_ticks * 1e9:.1f} ns/tick, sum={c_rs:.0f})")
+
+    metrics: dict[str, Any] = {
+        "ticks": n_ticks,
+        "parity_verified": True,
+        "cpp_elapsed_sec": round(dt_cpp, 4),
+        "cpp_throughput_mticks_s": round(cpp_tput, 3),
+        "cpp_avg_ns_per_tick": round((dt_cpp / n_ticks) * 1e9, 1),
+        "rust_elapsed_sec": round(dt_rs, 4),
+        "rust_throughput_mticks_s": round(rs_tput, 3),
+        "rust_avg_ns_per_tick": round((dt_rs / n_ticks) * 1e9, 1),
+    }
+    if save_results:
+        ensure_results_dirs()
+        out = save_json(metrics, BENCH_RESULTS_DIR / "rust_vs_cpp_metrics.json")
+        print(f"[Saved] {out}")
+    return metrics
 
 
 if __name__ == "__main__":

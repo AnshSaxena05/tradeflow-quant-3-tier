@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 import sys
 import time
+from typing import Any
 
 import numpy as np
 
@@ -13,10 +14,11 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import micro_exec_cpp_ext as cpp  # noqa: E402
+from benchmarks.reporting import BENCH_RESULTS_DIR, ensure_results_dirs, save_json  # noqa: E402
 from layer3_ml_overlay import AdverseSelectionTrainer  # noqa: E402
 
 
-def main() -> None:
+def main(save_results: bool = True) -> dict[str, Any]:
     n_ticks = 1_000_000
     print(f"Generating {n_ticks:,} synthetic LOB ticks inside C++...")
     t_gen0 = time.perf_counter()
@@ -51,11 +53,13 @@ def main() -> None:
     checksum = engine.benchmark_ticks_gil_released(batch, cpp.Side.Buy, 500.0, 500_000_000)
     t1 = time.perf_counter()
     elapsed = t1 - t0
+    tput_mticks = (n_ticks / elapsed) / 1e6
+    avg_ns = (elapsed / n_ticks) * 1e9
     print("\n=== Python -> pybind11 (GIL released) -> C++20 Layer 2 + LightGBM Inference ===")
     print(f"Ticks processed : {n_ticks:,}")
     print(f"Elapsed wall    : {elapsed:.4f} s")
-    print(f"Throughput      : {(n_ticks / elapsed) / 1e6:.2f} M ticks/sec")
-    print(f"Avg tick cost   : {(elapsed / n_ticks) * 1e9:.1f} ns/tick (checksum={checksum:.1f})")
+    print(f"Throughput      : {tput_mticks:.2f} M ticks/sec")
+    print(f"Avg tick cost   : {avg_ns:.1f} ns/tick (checksum={checksum:.1f})")
 
     # 2. Sample per-call pybind11 overhead (Python -> C++ single-tick boundary)
     sample_n = 20_000
@@ -67,13 +71,35 @@ def main() -> None:
         s1 = time.perf_counter_ns()
         lat_ns[i] = float(s1 - s0)
 
+    p50 = float(np.percentile(lat_ns, 50))
+    p95 = float(np.percentile(lat_ns, 95))
+    p99 = float(np.percentile(lat_ns, 99))
+    p999 = float(np.percentile(lat_ns, 99.9))
     print("\n=== Single-Tick Python <-> C++20 Boundary Call Latency ===")
-    print(
-        f"p50={np.percentile(lat_ns, 50):.0f} ns, "
-        f"p95={np.percentile(lat_ns, 95):.0f} ns, "
-        f"p99={np.percentile(lat_ns, 99):.0f} ns, "
-        f"p99.9={np.percentile(lat_ns, 99.9):.0f} ns"
-    )
+    print(f"p50={p50:.0f} ns, p95={p95:.0f} ns, p99={p99:.0f} ns, p99.9={p999:.0f} ns")
+
+    metrics: dict[str, Any] = {
+        "gil_released_1m": {
+            "ticks_processed": n_ticks,
+            "generation_sec": round(t_gen1 - t_gen0, 4),
+            "elapsed_sec": round(elapsed, 4),
+            "throughput_mticks_s": round(tput_mticks, 3),
+            "avg_tick_ns": round(avg_ns, 1),
+            "val_auc": round(adverse_model.val_auc, 4),
+        },
+        "single_tick_boundary": {
+            "samples": sample_n,
+            "p50_ns": round(p50, 1),
+            "p95_ns": round(p95, 1),
+            "p99_ns": round(p99, 1),
+            "p999_ns": round(p999, 1),
+        },
+    }
+    if save_results:
+        ensure_results_dirs()
+        out = save_json(metrics, BENCH_RESULTS_DIR / "e2e_throughput_metrics.json")
+        print(f"[Saved] {out}")
+    return metrics
 
 
 if __name__ == "__main__":

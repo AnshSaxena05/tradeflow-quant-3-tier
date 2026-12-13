@@ -13,6 +13,7 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import micro_exec_cpp_ext as cpp  # noqa: E402
+from benchmarks.reporting import PLOTS_RESULTS_DIR, save_tca_outputs, tca_reports_to_rows  # noqa: E402
 from layer1_scheduler import (  # noqa: E402
     AlmgrenChrissScheduler,
     ChildFill,
@@ -255,8 +256,9 @@ def main(save_plot: bool = True) -> list[TCAReport]:
     )
 
     if save_plot:
-        plot_path = ROOT / "benchmarks" / "plots" / "tca_frontier.png"
+        plot_path = PLOTS_RESULTS_DIR / "tca_frontier.png"
         TCAEvaluator.plot_cost_vs_risk_frontier(frontier, reports, plot_path)
+        save_tca_outputs(tca_reports_to_rows(reports, source="synthetic_lob", symbol="SIM"), "e2e_synthetic_tca")
         print(f"[TCA Plot] Saved cost-vs-risk frontier to {plot_path}")
 
     return reports
