@@ -1,0 +1,22 @@
+[package]
+name = "micro_exec_rust"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-allocation Rust implementation of Layer 2 Micro-Execution & Smart Order Router (Algos 2.1-2.4)"
+
+[lib]
+name = "micro_exec_rust"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+python = ["dep:pyo3"]
+
+[dependencies]
+pyo3 = { version = "0.22", features = ["extension-module", "generate-import-lib"], optional = true }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"

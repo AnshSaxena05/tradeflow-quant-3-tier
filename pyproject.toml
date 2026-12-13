@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=68.0", "pybind11>=2.11"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "micro-exec-cpp"
+version = "0.1.0"
+description = "Three-layer institutional quantitative execution engine: Python Almgren-Chriss Macro Scheduler, Zero-Allocation C++20 & Rust Micro-Execution SOR, and Adaptive ML Overlay."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy>=1.26,<2.4",
+    "pandas>=2.1",
+    "scipy>=1.11",
+    "scikit-learn>=1.4",
+    "lightgbm>=4.0",
+    "matplotlib>=3.8",
+    "pybind11>=2.11",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "torch>=2.1",
+    "maturin>=1.5",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

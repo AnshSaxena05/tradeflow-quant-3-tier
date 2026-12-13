@@ -1,0 +1,34 @@
+# Build & compiled artifacts
+build/
+dist/
+*.egg-info/
+__pycache__/
+*.py[cod]
+*.pyd
+*.so
+*.dll
+*.dylib
+*.exe
+*.o
+*.obj
+*.a
+*.lib
+
+# Rust target
+target/
+Cargo.lock
+
+# Python virtualenvs & pytest
+.venv/
+venv/
+.pytest_cache/
+
+# Generated plots / benchmark reports (keep sample outputs only if tracked)
+*.png
+!docs/assets/*.png
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

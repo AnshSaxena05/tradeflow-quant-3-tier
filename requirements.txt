@@ -1,0 +1,10 @@
+numpy>=1.26,<2.4
+pandas>=2.1
+scipy>=1.11
+scikit-learn>=1.4
+lightgbm>=4.0
+torch>=2.1
+matplotlib>=3.8
+pybind11>=2.11
+pytest>=8.0
+maturin>=1.5
