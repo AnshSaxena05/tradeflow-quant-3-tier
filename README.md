@@ -168,16 +168,19 @@ tradeflow-quant-3-tier/
 
 ## Verified Benchmarks & TCA Results
 
-Measured on Windows x64 (`g++ 16.2.0 -O3 -mstackrealign`, `rustc 1.100.1 --release`, `Python 3.12.10`):
+Measured locally on Windows x64 (`g++ 16.2.0 -O3 -mstackrealign`, `rustc 1.100.1 --release`, `Python 3.12.10` via `python benchmarks/run_all_benchmarks.py`):
 
 | Suite | Metric | Measured Result |
 |---|---|---|
 | **C++20 Unit Tests** (`cpp_unit_tests`) | Hot-path heap allocations (`operator new`) | **0 allocations** |
-| **C++20 Native Layer 2 + ML** (`cpp_latency_bench`) | 200k ticks throughput / percentiles | **4.5 M ticks/sec** (`p50=200 ns`, `p99=300 ns`, `p99.9=700 ns`) |
-| **Rust Native Layer 2** (`rust_latency_bench`) | 200k ticks throughput / percentiles | **3.60 M ticks/sec** (`p50=200 ns`, `p99=300 ns`, `p99.9=500 ns`) |
-| **Python → `pybind11` (GIL released) + LightGBM** | 1,000,000 ticks | **1.76 M ticks/sec** (`0.5676 s`, `567.6 ns/tick`) |
-| **Pure Layer 2 Head-to-Head (GIL released, 1M ticks)** | C++20 (`pybind11`) vs. Rust (`PyO3`) | **17.31 M ticks/sec** (`57.8 ns/tick`) vs. **12.25 M ticks/sec** (`81.6 ns/tick`) |
+| **C++20 Native Layer 2 + ML** (`cpp_latency_bench`) | 200k ticks throughput / percentiles | **5.40 M ticks/sec** (`p50=100.0 ns`, `p95=200.0 ns`, `p99=300.0 ns`, `p99.9=600.0 ns`) |
+| **Rust Native Layer 2** (`rust_latency_bench`) | 200k ticks throughput / percentiles | **6.74 M ticks/sec** (`p50=100.0 ns`, `p95=100.0 ns`, `p99=200.0 ns`, `p99.9=400.0 ns`) |
+| **Python → `pybind11` (GIL released) + LightGBM** | 1,000,000 ticks | **1.33 M ticks/sec** (`0.7540 s`, `754.0 ns/tick`) |
+| **Single-Tick Python ↔ `pybind11` Boundary** (`on_tick`) | 20k sampled calls | `p50=1100 ns`, `p95=1400 ns`, `p99=2000 ns`, `p99.9=5800 ns` |
+| **Pure Layer 2 Head-to-Head (GIL released, 1M ticks)** | C++20 (`pybind11`) vs. Rust (`PyO3`) | **10.84 M ticks/sec** (`92.3 ns/tick`) vs. **11.72 M ticks/sec** (`85.3 ns/tick`) |
 | **C++20 ↔ Rust Parity / Python ↔ C++20 ML Parity** | Numerical agreement | **`< 1e-12` (Layer 2)** / **`< 1e-6` (LightGBM trees)** |
+
+![Latency and Throughput Summary](results/plots/latency_throughput_summary.png)
 
 ### Closed-Loop 3-Tier TCA Summary (`simulation/run_e2e.py`)
 
@@ -189,6 +192,17 @@ Measured on Windows x64 (`g++ 16.2.0 -O3 -mstackrealign`, `rustc 1.100.1 --relea
 | **Dynamic AC + ML + C++ SOR** | **100.00** | **7.992** | **-18.881** | 10.7 | 54.3 | 35.0 | **0.241** |
 
 ![Almgren-Chriss Cost vs Risk Frontier](results/plots/tca_frontier.png)
+
+### Live Market Feeds TCA Summary (`simulation/run_live_data.py`)
+
+| Provider & Asset | Strategy | Fill % | IS vs Arrival (bps) | vs TWAP (bps) | Passive % | Dark % | Lit % |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `yfinance` (`AAPL`) | TWAP + C++ SOR | 100.00 | 32.383 | 1.352 | 93.2 | 2.0 | 4.8 |
+| `yfinance` (`AAPL`) | **Dynamic AC + ML + C++ SOR** | **100.00** | **28.468** | **-2.552** | 65.0 | 14.0 | 21.0 |
+| `binance` (`BTCUSDT` L2) | TWAP + C++ SOR | 100.00 | 0.347 | -0.002 | 0.0 | 0.0 | 100.0 |
+| `binance` (`BTCUSDT` L2) | **Dynamic AC + ML + C++ SOR** | **100.00** | **0.319** | **-0.030** | 0.0 | 0.0 | 100.0 |
+| `alpha_vantage` (`IBM`) | TWAP + C++ SOR | 100.00 | 33.676 | -2.410 | 85.0 | 0.0 | 15.0 |
+| `alpha_vantage` (`IBM`) | **Dynamic AC + ML + C++ SOR** | **100.00** | **17.678** | **-18.351** | 55.5 | 29.2 | 15.4 |
 
 Full structured artifacts (JSON/CSV metrics, latency summary charts, and live market TCA plots) are saved in [`results/`](results/README.md).
 
