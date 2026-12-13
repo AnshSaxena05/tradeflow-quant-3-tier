@@ -3,9 +3,9 @@ requires = ["setuptools>=68.0", "pybind11>=2.11"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "micro-exec-cpp"
+name = "tradeflow-quant-3-tier"
 version = "0.1.0"
-description = "Three-layer institutional quantitative execution engine: Python Almgren-Chriss Macro Scheduler, Zero-Allocation C++20 & Rust Micro-Execution SOR, and Adaptive ML Overlay."
+description = "How quant firms & hedge funds execute large trades in milliseconds: 3-tier macro scheduling (Python), zero-allocation Smart Order Router (C++20 & Rust), and adaptive ML (LightGBM)."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
