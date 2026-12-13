@@ -1,17 +1,17 @@
 {
   "gil_released_1m": {
     "ticks_processed": 1000000,
-    "generation_sec": 0.135,
-    "elapsed_sec": 0.5676,
-    "throughput_mticks_s": 1.762,
-    "avg_tick_ns": 567.6,
+    "generation_sec": 0.1941,
+    "elapsed_sec": 0.754,
+    "throughput_mticks_s": 1.326,
+    "avg_tick_ns": 754.0,
     "val_auc": 0.8532
   },
   "single_tick_boundary": {
     "samples": 20000,
-    "p50_ns": 1200.0,
-    "p95_ns": 1300.0,
-    "p99_ns": 1500.0,
-    "p999_ns": 4600.1
+    "p50_ns": 1100.0,
+    "p95_ns": 1400.0,
+    "p99_ns": 2000.0,
+    "p999_ns": 5800.1
   }
 }

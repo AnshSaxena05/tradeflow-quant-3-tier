@@ -1,10 +1,10 @@
 {
   "ticks": 1000000,
   "parity_verified": true,
-  "cpp_elapsed_sec": 0.0578,
-  "cpp_throughput_mticks_s": 17.309,
-  "cpp_avg_ns_per_tick": 57.8,
-  "rust_elapsed_sec": 0.0816,
-  "rust_throughput_mticks_s": 12.255,
-  "rust_avg_ns_per_tick": 81.6
+  "cpp_elapsed_sec": 0.0923,
+  "cpp_throughput_mticks_s": 10.839,
+  "cpp_avg_ns_per_tick": 92.3,
+  "rust_elapsed_sec": 0.0853,
+  "rust_throughput_mticks_s": 11.718,
+  "rust_avg_ns_per_tick": 85.3
 }

@@ -1,6 +1,6 @@
 # Benchmark & Execution Output Results
 
-Generated: `2026-12-13 10:04:10 UTC`
+Generated: `2026-12-13 10:43:59 UTC`
 
 ## Folder Layout
 - [benchmarks/](benchmarks/) — JSON metric artifacts for C++20, Rust, `pybind11` + LightGBM, and head-to-head runs
@@ -11,15 +11,15 @@ Generated: `2026-12-13 10:04:10 UTC`
 
 | Benchmark | Throughput | p50 | p95 | p99 | p99.9 |
 |---|---:|---:|---:|---:|---:|
-| **Rust Native Layer 2** (`rust_latency_bench`) | 3.60 M ticks/s | 200.0 ns | 300.0 ns | 300.0 ns | 500.0 ns |
-| **C++20 Native Layer 2 + ML** (`cpp_latency_bench`) | 4.50 M ticks/s | 200.0 ns | 300.0 ns | 300.0 ns | 700.0 ns |
-| **Python → `pybind11` Boundary** (`on_tick`) | — | 1200 ns | 1300 ns | 1500 ns | 4600 ns |
+| **Rust Native Layer 2** (`rust_latency_bench`) | 6.74 M ticks/s | 100.0 ns | 100.0 ns | 200.0 ns | 400.0 ns |
+| **C++20 Native Layer 2 + ML** (`cpp_latency_bench`) | 5.40 M ticks/s | 100.0 ns | 200.0 ns | 300.0 ns | 600.0 ns |
+| **Python → `pybind11` Boundary** (`on_tick`) | — | 1100 ns | 1400 ns | 2000 ns | 5800 ns |
 
 | 1M-Tick GIL-Released Throughput | Elapsed (s) | Throughput | Avg Cost / Tick |
 |---|---:|---:|---:|
-| **C++20 (`pybind11`) Pure Layer 2** | 0.0578 | 17.31 M ticks/s | 57.8 ns |
-| **Rust (`PyO3`) Pure Layer 2** | 0.0816 | 12.26 M ticks/s | 81.6 ns |
-| **C++20 (`pybind11`) + 40-Tree LightGBM** | 0.5676 | 1.76 M ticks/s | 567.6 ns |
+| **C++20 (`pybind11`) Pure Layer 2** | 0.0923 | 10.84 M ticks/s | 92.3 ns |
+| **Rust (`PyO3`) Pure Layer 2** | 0.0853 | 11.72 M ticks/s | 85.3 ns |
+| **C++20 (`pybind11`) + 40-Tree LightGBM** | 0.7540 | 1.33 M ticks/s | 754.0 ns |
 
 ![Latency and Throughput Summary](plots/latency_throughput_summary.png)
 
@@ -42,10 +42,10 @@ Generated: `2026-12-13 10:04:10 UTC`
 | yfinance | VWAP + C++ SOR | 100.00 | 25.615 | -5.396 | 95.1 | 0.0 | 4.9 |
 | yfinance | Static AC + C++ SOR | 100.00 | 29.109 | -1.912 | 89.3 | 4.5 | 6.1 |
 | yfinance | Dynamic AC + ML + C++ SOR | 100.00 | 28.468 | -2.552 | 65.0 | 14.0 | 21.0 |
-| binance | TWAP + C++ SOR | 100.00 | 1.145 | -0.085 | 0.0 | 0.0 | 100.0 |
-| binance | VWAP + C++ SOR | 100.00 | 1.256 | 0.026 | 0.0 | 0.0 | 100.0 |
-| binance | Static AC + C++ SOR | 100.00 | 1.031 | -0.199 | 0.0 | 0.0 | 100.0 |
-| binance | Dynamic AC + ML + C++ SOR | 100.00 | 1.006 | -0.224 | 0.0 | 0.0 | 100.0 |
+| binance | TWAP + C++ SOR | 100.00 | 0.347 | -0.002 | 0.0 | 0.0 | 100.0 |
+| binance | VWAP + C++ SOR | 100.00 | 0.334 | -0.015 | 0.0 | 0.0 | 100.0 |
+| binance | Static AC + C++ SOR | 100.00 | 0.319 | -0.030 | 0.0 | 0.0 | 100.0 |
+| binance | Dynamic AC + ML + C++ SOR | 100.00 | 0.319 | -0.030 | 0.0 | 0.0 | 100.0 |
 | alpha_vantage | TWAP + C++ SOR | 100.00 | 33.676 | -2.410 | 85.0 | 0.0 | 15.0 |
 | alpha_vantage | VWAP + C++ SOR | 100.00 | 20.213 | -15.824 | 36.8 | 38.7 | 24.5 |
 | alpha_vantage | Static AC + C++ SOR | 100.00 | 18.531 | -17.500 | 57.6 | 29.5 | 12.9 |

@@ -1,8 +1,8 @@
 {
   "iterations": 200000,
-  "throughput_mticks_s": 3.6,
-  "p50_ns": 200.0,
-  "p95_ns": 300.0,
-  "p99_ns": 300.0,
-  "p999_ns": 500.0
+  "throughput_mticks_s": 6.74,
+  "p50_ns": 100.0,
+  "p95_ns": 100.0,
+  "p99_ns": 200.0,
+  "p999_ns": 400.0
 }
