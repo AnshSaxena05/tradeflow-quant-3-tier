@@ -16,6 +16,8 @@ dependencies = [
     "lightgbm>=4.0",
     "matplotlib>=3.8",
     "pybind11>=2.11",
+    "yfinance>=0.2.50",
+    "requests>=2.31",
 ]
 
 [project.optional-dependencies]

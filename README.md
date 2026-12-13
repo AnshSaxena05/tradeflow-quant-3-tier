@@ -159,6 +159,14 @@ cd ..
 ```bash
 pytest -v
 python simulation/run_e2e.py
+python simulation/run_live_data.py
 python benchmarks/e2e_backtest_bench.py
 python benchmarks/rust_vs_cpp_bench.py
 ```
+
+### 5. Live Market Data Feeds (`data_feeds/`)
+- **No API key needed:** `yfinance` (`AAPL`), `BinancePublicFeed` (`BTCUSDT` live 5-level L2 order book depth + `aggTrades` + `1m/1d` klines), `AlphaVantageFeed` (`IBM` demo endpoint).
+- **Optional API keys (auto-enabled when set):**
+  - `APCA_API_KEY_ID` & `APCA_API_SECRET_KEY` for `AlpacaFeed`
+  - `NASDAQ_DATA_LINK_API_KEY` (or `QUANDL_API_KEY`) for `NasdaqDataLinkFeed`
+  - `ALPHAVANTAGE_API_KEY` for non-demo Alpha Vantage symbols
